@@ -16,6 +16,17 @@ xcodebuild -project Vello.xcodeproj -scheme Vello -configuration Release -derive
   CODE_SIGN_IDENTITY="Developer ID Application" OTHER_CODE_SIGN_FLAGS=--timestamp CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
   MARKETING_VERSION=$VERSION CURRENT_PROJECT_VERSION=$VERSION build
 ditto build/release-dd/Build/Products/Release/Vello.app $OUT/dmg/Vello.app
+
+# Xcode doesn't re-sign Sparkle's nested helpers; notarization needs them on our Developer ID with a timestamp.
+# Inside-out, then the app again so its seal covers the new signatures.
+SIGN=(codesign -f -s "Developer ID Application" -o runtime --timestamp)
+FW=$OUT/dmg/Vello.app/Contents/Frameworks/Sparkle.framework/Versions/B
+$SIGN $FW/XPCServices/Installer.xpc
+$SIGN --preserve-metadata=entitlements $FW/XPCServices/Downloader.xpc
+$SIGN $FW/Autoupdate
+$SIGN $FW/Updater.app
+$SIGN $OUT/dmg/Vello.app/Contents/Frameworks/Sparkle.framework
+$SIGN --entitlements Vello/Vello.entitlements $OUT/dmg/Vello.app
 codesign --verify --deep --strict $OUT/dmg/Vello.app
 
 ln -s /Applications $OUT/dmg/Applications
