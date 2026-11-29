@@ -46,11 +46,16 @@ private struct Menu: View {
             Divider()
         }
         Button(dictation.paused ? String(localized: "Resume") : String(localized: "Pause")) { dictation.paused.toggle() }
-        Button("Copy Last Text") {
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(dictation.lastText ?? "", forType: .string)
+        SwiftUI.Menu("Recent Texts") {
+            ForEach(dictation.recentTexts.indices, id: \.self) { i in // same text twice is fine
+                let text = dictation.recentTexts[i]
+                Button(text.count > 40 ? text.prefix(40) + "…" : text) {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(text, forType: .string)
+                }
+            }
         }
-        .disabled(dictation.lastText == nil)
+        .disabled(dictation.recentTexts.isEmpty)
         Button("Settings…") { SettingsWindow.show(dictation) }
         Button("Check for Updates…") {
             NSApp.activate(ignoringOtherApps: true) // agent app: Sparkle's window would open behind others

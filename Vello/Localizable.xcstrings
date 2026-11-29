@@ -2,6 +2,26 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
+    "# A word that keeps coming out wrong: write 'wrong => right', e.g. komponent => component": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "# Hep yanlış çıkan bir kelime için 'yanlış => doğru' yaz, ör. komponent => component"
+          }
+        }
+      }
+    },
+    "Recent Texts": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son Metinler"
+          }
+        }
+      }
+    },
     "Accessibility": {
       "localizations": {
         "tr": {
@@ -48,16 +68,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seç"
-          }
-        }
-      }
-    },
-    "Copy Last Text": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Son Metni Kopyala"
           }
         }
       }

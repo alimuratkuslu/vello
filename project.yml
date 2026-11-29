@@ -37,8 +37,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.alimuratkuslu.vello
-        MARKETING_VERSION: "0.2.0"
-        CURRENT_PROJECT_VERSION: "2"
+        MARKETING_VERSION: "0.2.1"
+        CURRENT_PROJECT_VERSION: "3"
         DEVELOPMENT_TEAM: 5JMBLLG6WT
         CODE_SIGN_STYLE: Manual
         # Stable identity keeps the Accessibility/Microphone grants across rebuilds (ad-hoc signing resets them).

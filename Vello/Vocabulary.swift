@@ -8,7 +8,8 @@ enum Vocabulary {
 
     private static var defaults: String {
         String(localized: "# Vello word list: one word per line. Add technical terms, project and people names you use often.") + "\n"
-            + String(localized: "# Over ~40 words noticeably slows typing. Lines starting with '#' are ignored.") + "\n" + words
+            + String(localized: "# Over ~40 words noticeably slows typing. Lines starting with '#' are ignored.") + "\n"
+            + String(localized: "# A word that keeps coming out wrong: write 'wrong => right', e.g. komponent => component") + "\n" + words
     }
 
     private static let words = """
@@ -32,14 +33,32 @@ enum Vocabulary {
     issue
     """
 
-    /// Read on every dictation so edits apply without a restart.
+    /// Read on every dictation so edits apply without a restart. A `wrong => right` line primes Whisper with `right` only.
     static func prompt() -> String {
+        lines().compactMap { $0.components(separatedBy: "=>").last?.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+            .joined(separator: ", ")
+    }
+
+    /// `wrong => right` lines as whole-word, case-insensitive replacements: for words Whisper mishears the same way every time.
+    // shortcut: whole words only, so "komponentin" needs its own line; match suffixes too if users keep adding inflected forms.
+    static func corrected(_ text: String) -> String {
+        lines().reduce(text) { text, line in
+            let parts = line.components(separatedBy: "=>").map { $0.trimmingCharacters(in: .whitespaces) }
+            guard parts.count == 2, !parts[0].isEmpty, !parts[1].isEmpty,
+                  let wrong = try? NSRegularExpression(pattern: "\\b" + NSRegularExpression.escapedPattern(for: parts[0]) + "\\b",
+                                                       options: .caseInsensitive) else { return text }
+            return wrong.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text),
+                                                  withTemplate: NSRegularExpression.escapedTemplate(for: parts[1]))
+        }
+    }
+
+    private static func lines() -> [String] {
         ensureFile()
         let text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
         return text.split(separator: "\n")
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty && !$0.hasPrefix("#") }
-            .joined(separator: ", ")
     }
 
     static func open() {

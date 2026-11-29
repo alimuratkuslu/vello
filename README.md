@@ -52,7 +52,7 @@ Your voice never leaves your Mac. Recording happens only while you hold the talk
 
 ## Tips
 
-- **Word list:** Settings → Word list. Add names and terms you use often; they come out spelled right more often. Keep it under ~40 words, longer lists slow typing down.
+- **Word list:** Settings → Word list. Add names and terms you use often; they come out spelled right more often. For a word that keeps coming out wrong the same way, add a line like `komponent => component`. Keep it under ~40 words, longer lists slow typing down.
 - **AirPods:** with the microphone on *Automatic*, Vello records from the MacBook mic while AirPods are connected, so your music isn't degraded and the first word isn't cut off.
 - **In calls:** Vello works during Zoom, Meet, Teams or Slack calls, but the people on the call hear you dictating unless you mute yourself there.
 - **Settings:** open Vello again from Launchpad or Finder, or use the menu bar icon → Settings.

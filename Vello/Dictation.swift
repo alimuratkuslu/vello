@@ -11,7 +11,8 @@ final class Dictation: ObservableObject {
     @Published private(set) var state: State = .loading { didSet { updateIndicator() } }
     @Published private(set) var levels = [Float](repeating: 0, count: 12)
     @Published private(set) var flashError: String? { didSet { updateIndicator() } }
-    @Published private(set) var lastText: String?
+    /// Last 5 pasted texts, newest first; memory only, never written to disk.
+    @Published private(set) var recentTexts: [String] = []
     /// Paused: app stays open, the talk key does nothing. Not persisted; every launch starts active.
     @Published var paused = false
 
@@ -296,9 +297,9 @@ final class Dictation: ObservableObject {
             guard id == session else { return }
             let tail = committed < samples.count ? Self.speech(in: samples[committed...], peak: Self.peakRMS(samples[...])) : []
             let tailText = tail.isEmpty ? "" : await transcribe(tail, with: whisper)
-            let text = (chunkTexts + [tailText]).filter { !$0.isEmpty }.joined(separator: " ")
+            let text = Vocabulary.corrected((chunkTexts + [tailText]).filter { !$0.isEmpty }.joined(separator: " "))
             if !text.isEmpty {
-                lastText = text
+                recentTexts = Array(([text] + recentTexts).prefix(5))
                 Paster.paste(text)
             }
             state = .idle
